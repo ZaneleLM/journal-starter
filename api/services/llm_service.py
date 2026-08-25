@@ -47,30 +47,11 @@ async def analyze_journal_entry(
         A dict matching AnalysisResponse:
             {
                 "entry_id":  str,
-                "sentiment": str,   # "positive" | "negative" | "neutral"
+                "sentiment": str,
                 "summary":   str,
                 "topics":    list[str],
             }
-
-    TODO (Task 4):
-      1. If ``client is None``, call ``_default_client()`` to construct one.
-      2. Build an input that includes ``entry_text`` somewhere
-         (the unit tests check that the entry text reaches the LLM).
-      3. Call ``client.responses.create(...)`` with a model name
-         (use ``get_settings().openai_model``).
-      4. Parse ``response.output_text`` with ``json.loads()``.
-      5. Return a dict with ``entry_id``, ``sentiment``, ``summary``, ``topics``.
     """
-
-    async def analyze_journal_entry(
-        entry_id: str,
-        entry_text: str,
-        client: AsyncOpenAI | None = None,
-    ) -> dict:
-        """Analyze a journal entry using the OpenAI Responses API.
-        ...
-        """
-
     if client is None:
         client = _default_client()
 
