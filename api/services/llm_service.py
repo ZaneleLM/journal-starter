@@ -9,6 +9,8 @@ Set OPENAI_API_KEY, OPENAI_BASE_URL, and OPENAI_MODEL in your .env file.
 Settings are loaded by ``api.config.Settings``.
 """
 
+import json
+
 from openai import AsyncOpenAI
 
 from api.config import get_settings
@@ -59,7 +61,36 @@ async def analyze_journal_entry(
       4. Parse ``response.output_text`` with ``json.loads()``.
       5. Return a dict with ``entry_id``, ``sentiment``, ``summary``, ``topics``.
     """
-    raise NotImplementedError(
-        "Task 4: implement analyze_journal_entry using the openai SDK. "
-        "See tests/test_llm_service.py for the test contract."
+
+    async def analyze_journal_entry(
+        entry_id: str,
+        entry_text: str,
+        client: AsyncOpenAI | None = None,
+    ) -> dict:
+        """Analyze a journal entry using the OpenAI Responses API.
+        ...
+        """
+
+    if client is None:
+        client = _default_client()
+
+    prompt = (
+        "Analyze this journal entry and respond with ONLY a JSON object "
+        "containing these exact keys: sentiment (one of: positive, negative, neutral), "
+        "summary (a 2 sentence summary), topics (a list of 2-4 key topics). "
+        f"Journal entry: {entry_text}"
     )
+
+    response = await client.responses.create(
+        model=get_settings().openai_model,
+        input=prompt,
+    )
+
+    result = json.loads(response.output_text)
+
+    return {
+        "entry_id": entry_id,
+        "sentiment": result["sentiment"],
+        "summary": result["summary"],
+        "topics": result["topics"],
+    }
